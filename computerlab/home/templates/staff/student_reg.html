@@ -1,0 +1,183 @@
+{% extends 'staff/header.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+    {% if messages %}
+    <div class="alert-container">
+        {% for message in messages %}
+        <div class="alert alert-info {{ message.tags }}" id="message-{{ forloop.counter }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Set a timeout for each message to hide it after 2 seconds (2000ms)
+        setTimeout(function() {
+            // Loop through all messages and hide them
+            const messages = document.querySelectorAll('.alert');
+            messages.forEach(function(message) {
+                message.style.display = 'none';
+            });
+        }, 2000); // 2000 milliseconds = 2 seconds
+    </script>
+    {% endif %}
+
+    <div class="card shadow-lg p-4 mb-5 bg-white rounded" style="max-width: 400px; margin: 0 auto;">
+        <!-- Image added here -->
+        <div class="text-center mb-4">
+            <img src="{% static 'user/img/student11.png' %}" alt="Your Image" class="img-fluid" style="max-width: 50%; height: auto;">
+        </div>
+
+        <h2 class="text-center mb-4">Create an Account</h2>
+        <form id="registerForm" action="{% url 'student_action' %}" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <input type="text" class="form-control" placeholder="Full Name" name="name" id="name" required>
+            </div>
+            <div class="mb-3">
+                <input type="text" class="form-control" placeholder="User Name" name="username" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="inputBatch" class="font-weight-bold">Batch</label>
+                <select class="form-control" id="inputBatch" name="batch" required multiple>
+                    <option value="" disabled>Select Batch</option>
+                    {% for batch in batches %}
+                    <option value="{{ batch.batch_id }}">{{ batch.academic_year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="inputBatchName" class="font-weight-bold">Batch Name</label>
+                <select class="form-control" id="inputBatchName" name="batch_name" required>
+                    <option value="" disabled selected>Select Batch Name</option>
+                    {% for bname in bnames %}
+                    <option value="{{ bname.name }}" data-batch-id="{{ bname.batch_id }}" class="batch-name-option">{{ bname.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="inputSemester" class="font-weight-bold">Semester</label>
+                <select class="form-control" id="inputSemester" name="semester" required>
+                    <option value="" disabled selected>Select Semester</option>
+                    {% for semester in semesters %}
+                    <option value="{{ semester.semester_id }}">{{ semester.semester_number }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <input type="email" class="form-control" placeholder="Email Address" name="email" id="email" required>
+            </div>
+            <div class="mb-3">
+                <input type="tel" class="form-control" placeholder="Phone Number" name="phone" id="phone" required>
+            </div>
+            <div class="mb-3">
+                <input type="text" class="form-control" placeholder="Address" name="address" id="address" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" class="form-control" placeholder="Password" name="password" id="password" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" class="form-control" placeholder="Confirm Password" name="confirm_password" id="confirm_password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+        <p class="text-center mt-3">Already have an account? <a href="{% url 'log' %}">Login here</a></p>
+    </div>
+</div>
+
+<script>
+    // Function to validate the form before submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        let valid = true;
+
+        // Get form elements
+        const name = document.getElementById('name');
+        const username = document.getElementById('username');
+        const email = document.getElementById('email');
+        const phone = document.getElementById('phone');
+        const address = document.getElementById('address');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+
+        // Reset all previous errors
+        clearErrors();
+
+        // Validate Full Name (it should not be empty)
+        if (name.value.trim() === '') {
+            showError(name, 'Full Name is required');
+            valid = false;
+        }
+
+        // Validate User Name (it should not be empty)
+        if (username.value.trim() === '') {
+            showError(username, 'Username is required');
+            valid = false;
+        }
+
+        // Validate Email (basic email format check)
+        const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        if (!emailPattern.test(email.value)) {
+            showError(email, 'Please enter a valid email');
+            valid = false;
+        }
+
+        // Validate Phone Number (only digits allowed)
+        const phonePattern = /^[0-9]{10}$/;
+        if (!phonePattern.test(phone.value)) {
+            showError(phone, 'Please enter a valid phone number (10 digits)');
+            valid = false;
+        }
+
+        // Validate Password and Confirm Password
+        if (password.value !== confirmPassword.value) {
+            showError(confirmPassword, 'Passwords do not match');
+            valid = false;
+        }
+
+        // If the form is not valid, prevent form submission
+        if (!valid) {
+            e.preventDefault();
+        }
+    });
+
+    // Function to display error message
+    function showError(input, message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.classList.add('invalid-feedback');
+        errorDiv.innerText = message;
+        input.classList.add('is-invalid');
+        input.parentElement.appendChild(errorDiv);
+    }
+
+    // Function to clear error messages
+    function clearErrors() {
+        const inputs = document.querySelectorAll('.form-control');
+        inputs.forEach(input => {
+            input.classList.remove('is-invalid');
+            const errorDiv = input.parentElement.querySelector('.invalid-feedback');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        });
+    }
+
+
+    document.getElementById('inputBatch').addEventListener('change', function() {
+        var selectedBatchId = this.value;
+        var batchNameOptions = document.querySelectorAll('.batch-name-option');
+
+        // Show only batch names that match the selected batch ID
+        batchNameOptions.forEach(function(option) {
+            if (option.getAttribute('data-batch-id') === selectedBatchId || selectedBatchId === '') {
+                option.style.display = 'block'; // Show matching batch name
+            } else {
+                option.style.display = 'none'; // Hide non-matching batch name
+            }
+        });
+    });
+</script>
+
+{% endblock %}

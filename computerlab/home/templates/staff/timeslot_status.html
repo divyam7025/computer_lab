@@ -1,0 +1,39 @@
+{% extends "staff/header.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container my-5">
+    <h2 class="text-center mb-4">Timeslot Status</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Request ID</th>
+                    <th>Academic Year</th>
+                    <th>Batch Name</th>
+                    <th>Semester</th>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in timeslots %}
+            <tr>
+                <td>{{ t.timeslot_id }}</td>
+                <td>{{ t.batch.academic_year }}</td>
+                <td>{{ t.batch.name }}</td>
+                <td>{{ t.semester.semester_number }}</td>
+                <td>{{ t.date}}</td>
+                <td>{{t.start_time}}</td>
+                <td>{{t.end_time}}</td>
+                <td {% if t.status == "Accepted" %}class="text-success"{% elif t.status == "pending" %}class="text-warning"{% elif t.status == "Rejected" %}class="text-danger"{% endif %}> <b>{{ t.status }}</b> </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "lab_assisstant/header.html" %}
+{% load static %}
+{% block content %}
+
+{% if messages %}
+<div class="alert alert-danger" id="alert-message">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+</div>
+
+<script>
+    setTimeout(() => document.getElementById('alert-message').style.display = 'none', 3000);
+</script>
+{% endif %}
+
+    <div class="container my-5">
+        <h2 class="text-center mb-4"> Timeslot Request List</h2>
+    
+        <!-- Table to Display Medicines -->
+        <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Request ID</th>
+                    <th>Batch(Academic Year)</th>
+                    <th>Semester</th>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in timeslots %}
+                <tr>
+                    <td>{{ t.timeslot_id }}</td>  <!-- Display Request ID -->
+                    <td>{{ t.batch.academic_year }}</td> <!-- assuming 'name' is a field in MedicineDetails -->
+                    <td>{{ t.semester.semester_number }}</td>
+                    <td>{{ t.date}}</td>
+                    <td>{{ t.start_time}}</td>
+                    <td>{{ t.end_time}}</td>
+                    <td>{{ t.status }}</td>
+                    <td>
+                        <!-- Accept Form -->
+                        <form action="{% url 'accept_request' t.timeslot_id %}" method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" value="{{ t.batch }}" name="batch"> <!-- Fixed input -->
+                            <button type="submit" class="btn btn-success">Accept</button>
+                        </form>
+                        
+                        <!-- Reject Form -->
+                        <form action="{% url 'reject_request' t.timeslot_id %}" method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+{% endblock %}

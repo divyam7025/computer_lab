@@ -1,0 +1,176 @@
+{% extends 'master/m_header.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-between">
+        <!-- Form Section on Left Side -->
+        <div class="col-md-6">
+            {% if messages %}
+            <div class="alert alert-danger" id="alert-message">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+            <script>
+                setTimeout(() => document.getElementById('alert-message').style.display = 'none', 3000);
+            </script>
+            {% endif %}
+            
+            <div class="card shadow-lg border-light" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-white text-center py-4" style="border-radius: 15px 15px 0 0;">
+                    <h3 class="mb-0">Add Batch</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'add_batch' %}" method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mt-3">
+                            <label for="inputBatch" class="font-weight-bold">Batch Name</label>
+                            <input type="text" class="form-control" id="inputBatch" name="name" placeholder="Enter batch name" required>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label for="inputAcademicYear" class="font-weight-bold">Academic Year</label>
+                            <input type="text" class="form-control" id="inputAcademicYear" name="academic_year" placeholder="Enter academic year" required>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-warning btn-lg" style="border-radius: 30px; width: 50%; transition: all 0.3s ease-in-out;">
+                                Submit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Section on Right Side -->
+        <div class="col-md-5">
+            <div class="card shadow-lg border-light" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-white text-center py-4" style="border-radius: 15px 15px 0 0;">
+                    <h3 class="mb-0">Existing Batches</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered table-striped table-hover" style="border-radius: 15px; overflow: hidden;">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>No</th>
+                                <th>Batch Name</th>
+                                <th>Academic Year</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in batches %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ i.name }}</td>
+                                <td>{{ i.academic_year }}</td>
+                                <td>
+                                    <a href="{% url 'add_batch' %}?batch_id={{ i.batch_id }}" class="btn btn-danger btn-sm" style="border-radius: 20px; transition: all 0.3s;">
+                                        Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+<!-- Custom CSS for Improved Styling -->
+<style>
+    /* Overall Page Styling */
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .container {
+        padding-top: 50px;
+        padding-bottom: 50px;
+    }
+
+    /* Card Styling */
+    .card {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 15px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0;
+        background-color: #f39c12;
+    }
+
+    .card-body {
+        background-color: white;
+        padding: 30px;
+        border-radius: 0 0 15px 15px;
+    }
+
+    /* Form Inputs and Button Styling */
+    .form-control {
+        border-radius: 10px;
+        box-shadow: none;
+        border: 1px solid #ddd;
+        padding: 15px;
+        font-size: 16px;
+    }
+
+    .form-control:focus {
+        border-color: #f39c12;
+        box-shadow: 0 0 5px rgba(243, 156, 18, 0.5);
+    }
+
+    /* Submit Button Hover Effect */
+    .btn-warning {
+        background-color: #f39c12;
+        border: none;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .btn-warning:hover {
+        background-color: #e67e22;
+        transform: scale(1.05);
+    }
+
+    /* Table Styling */
+    table {
+        margin-top: 20px;
+        border-radius: 15px;
+    }
+
+    .table th, .table td {
+        padding: 15px;
+        text-align: center;
+    }
+
+    .table-striped tbody tr:nth-child(odd) {
+        background-color: #f9f9f9;
+    }
+
+    .table-striped tbody tr:hover {
+        background-color: #f1f1f1;
+        cursor: pointer;
+    }
+
+    /* Action Button (Delete) Styling */
+    .btn-danger {
+        background-color: #e74c3c;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-danger:hover {
+        background-color: #c0392b;
+        transform: scale(1.1);
+    }
+</style>

@@ -1,0 +1,123 @@
+{% extends 'master/m_header.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        {% if messages %}
+        <div class="alert-container">
+            {% for message in messages %}
+                <div class="alert alert-info {{ message.tags }}" id="message-{{ forloop.counter }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <script>
+            // Set a timeout for each message to hide it after 2 seconds (2000ms)
+            setTimeout(function() {
+                // Loop through all messages and hide them
+                const messages = document.querySelectorAll('.alert');
+                messages.forEach(function(message) {
+                    message.style.display = 'none';
+                });
+            }, 2000); // 2000 milliseconds = 2 seconds
+        </script>
+        {% endif %}
+
+        <!-- Form Section inside Card -->
+        <div class="col-lg-6 col-md-8 col-12">
+            <div class="card shadow-lg p-4 mb-5 bg-light rounded">
+                <!-- Image Section Inside the Card (Filling the Card) -->
+                <div class="card-img-container mb-4">
+                    <img src="{% static 'user/img/labimage2.webp' %}" alt="Lab Assistant Image" class="card-img-top">
+                </div>
+                
+                <h2 class="text-center mb-4" style="color: #007bff;">Add Lab Assistant</h2>
+                <form action="{% url 'lab_action' %}" method='POST' id="lab-assistant-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Full Name" name="name" id="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="User Name" name="username" id="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="email" class="form-control" placeholder="Email Address" name="email" id="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Phone Number" name="phone_number" id="phone_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Address" name="address" id="address" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control" placeholder="Password" name="password" id="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control" placeholder="Confirm Password" name="confirm_password" id="confirm_password" required>
+                    </div>
+                    <!-- Centered Button -->
+                    <div class="d-flex justify-content-center">
+                        <button type="submit" class="btn btn-primary w-50">Register</button>
+                    </div>
+                </form>
+                <p class="text-center mt-3">Already have an account? <a href="{% url 'log' %}" style="color: #007bff;">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// JavaScript Form Validation
+document.getElementById('lab-assistant-form').addEventListener('submit', function(e) {
+    let isValid = true;
+    let errorMessage = '';
+
+    // Validate Full Name
+    const name = document.getElementById('name').value.trim();
+    if (name === '') {
+        isValid = false;
+        errorMessage += 'Full Name is required.\n';
+    }
+
+    // Validate Username
+    const username = document.getElementById('username').value.trim();
+    if (username === '') {
+        isValid = false;
+        errorMessage += 'User Name is required.\n';
+    }
+
+    // Validate Email
+    const email = document.getElementById('email').value.trim();
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailPattern.test(email)) {
+        isValid = false;
+        errorMessage += 'Please enter a valid email address.\n';
+    }
+
+    // Validate Phone Number (Simple validation for numeric values)
+    const phone = document.getElementById('phone_number').value.trim();
+    const phonePattern = /^\d+$/;
+    if (!phonePattern.test(phone)) {
+        isValid = false;
+        errorMessage += 'Phone Number must be numeric.\n';
+    }
+
+    // Validate Password
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    if (password !== confirmPassword) {
+        isValid = false;
+        errorMessage += 'Passwords do not match.\n';
+    }
+
+    // Display error message if validation fails
+    if (!isValid) {
+        alert(errorMessage);
+        e.preventDefault(); // Prevent form submission if validation fails
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'master/m_header.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container my-5">
+    <h2 class="text-center mb-4" style="color: #007bff;">Lab Assistant List</h2>
+
+    <!-- Table to Display Lab Assistants -->
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>Name</th>
+                <th>Phone Number</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for assisstant_list in data %}
+            <tr>
+                <td>{{ assisstant_list.Name }}</td> 
+                <td>{{ assisstant_list.phone_number }}</td>
+                <td>{{ assisstant_list.Email }}</td> 
+                <td>{{ assisstant_list.Address }}</td>
+                <td>
+                    <!-- Action Buttons with a Bootstrap Button Class -->
+                    <a href="{%  url 'adelete' %}?assisstant_id={{assisstant_list.assisstant_id}}" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Custom CSS for Table Styling -->
+<style>
+    /* Styling for the Table */
+    .table {
+        border-collapse: collapse;
+        width: 100%;
+        background-color: #fff;
+        border-radius: 10px;
+    }
+
+    .table th, .table td {
+        text-align: center;
+        padding: 12px 15px;
+        border: 1px solid #dee2e6;
+        font-size: 14px;
+    }
+
+    .table th {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f1f1f1;
+        cursor: pointer;
+    }
+
+    .table .btn {
+        text-decoration: none;
+        border-radius: 5px;
+        padding: 5px 15px;
+    }
+
+    .table .btn-danger {
+        background-color: #dc3545;
+        color: white;
+        transition: background-color 0.3s ease;
+    }
+
+    .table .btn-danger:hover {
+        background-color: #c82333;
+    }
+
+    /* For better readability, alternate row colors */
+    .table tbody tr:nth-child(odd) {
+        background-color: #f9f9f9;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #f1f1f1;
+    }
+</style>
+
+
+{% endblock content %}
